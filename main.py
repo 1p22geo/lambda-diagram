@@ -1,5 +1,6 @@
 import re
 
+
 class Lambda:
     def __init__(self, var, body):
         self.var = var
@@ -35,6 +36,7 @@ def free_vars(expression):
         return free_vars(expression.func).union(free_vars(expression.arg))
     elif isinstance(expression, Lambda):
         return free_vars(expression.body) - {expression.var}
+    raise ValueError("Not an expression")  # Required for linter to shut up.
 
 
 def substitute(expression, var_to_replace, new_expr):
@@ -101,6 +103,9 @@ TEMPLATES = {
     "1": "(λf.λx.f x)",
     "2": "(λf.λx.f (f x))",
     "3": "(λf.λx.f (f (f x)))",
+    "4": "(λf.λx.f (f (f (f x))))",
+    "5": "(λf.λx.f (f (f (f (f x)))))",
+    "6": "(λf.λx.f (f (f (f (f (f x))))))",
     "SUCC": "(λn.λf.λx.f (n f x))",
     "ADD": "(λm.λn.λf.λx.m f (n f x))",
     "MULT": "(λm.λn.λf.m (n f))",
@@ -109,13 +114,14 @@ TEMPLATES = {
     "AND": "(λp.λq.p q p)",
     "OR": "(λp.λq.p p q)",
     "NOT": "(λp.λa.λb.p b a)",
-    "IF": "(λp.λa.λb.p a b)"
+    "IF": "(λp.λa.λb.p a b)",
 }
+
 
 def substitute_templates(code):
     for name, expr_str in TEMPLATES.items():
         # Use regex to replace whole words only
-        code = re.sub(r'\b' + re.escape(name) + r'\b', expr_str, code)
+        code = re.sub(r"\b" + re.escape(name) + r"\b", expr_str, code)
     return code
 
 
@@ -175,10 +181,11 @@ def parse(code):
 
 def main():
     import sys
-    import re
 
     # Create a reverse mapping for output detection
-    REVERSE_TEMPLATES = {parse(expr_str).__str__(): name for name, expr_str in TEMPLATES.items()}
+    REVERSE_TEMPLATES = {
+        parse(expr_str).__str__(): name for name, expr_str in TEMPLATES.items()
+    }
 
     print("Lambda Calculus Interpreter")
     for line in sys.stdin:
@@ -186,20 +193,23 @@ def main():
             code = line.strip()
             if not code:
                 continue
-            
+
             # Substitute templates in the input code
             code_with_templates = substitute_templates(code)
-            
+
             expr = parse(code_with_templates)
-            
+
             last_step = None
             for step in evaluate(expr):
                 print(step)
                 last_step = step
-            
+
             # Check if the final step matches a template
             if last_step and last_step.__str__() in REVERSE_TEMPLATES:
-                print(f"(This is equivalent to: {REVERSE_TEMPLATES[last_step.__str__()]})")
+                print(
+                    f"(This is equivalent to: {
+                        REVERSE_TEMPLATES[last_step.__str__()]})"
+                )
 
         except Exception as e:
             print(f"Error: {e}")
