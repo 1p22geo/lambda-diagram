@@ -148,7 +148,7 @@ class TrompDiagramContent(Widget):
                     {"y": lambda_y, "start_x": start_x, "end_x": end_x}
                 )
 
-            return (end_idx, body_app_depth, lambda_y)
+            return (end_idx, body_app_depth, body_bottom_y)
 
         elif isinstance(expr, Application):
             func_start_idx = var_index
