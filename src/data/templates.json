@@ -1,0 +1,18 @@
+{
+    "0": "(λf.λx.x)",
+    "1": "(λf.λx.f x)",
+    "2": "(λf.λx.f (f x))",
+    "3": "(λf.λx.f (f (f x)))",
+    "4": "(λf.λx.f (f (f (f x))))",
+    "5": "(λf.λx.f (f (f (f (f x)))))",
+    "6": "(λf.λx.f (f (f (f (f (f x))))))",
+    "SUCC": "(λn.λf.λx.f (n f x))",
+    "ADD": "(λm.λn.λf.λx.m f (n f x))",
+    "MULT": "(λm.λn.λf.m (n f))",
+    "TRUE": "(λt.λf.t)",
+    "FALSE": "(λt.λf.f)",
+    "AND": "(λp.λq.p q p)",
+    "OR": "(λp.λq.p p q)",
+    "NOT": "(λp.λa.λb.p b a)",
+    "IF": "(λp.λa.λb.p a b)"
+}
