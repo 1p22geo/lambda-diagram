@@ -125,7 +125,7 @@ class TrompDiagramContent(Widget):
             new_bindings[var_name] = depth
 
             start_idx = var_index
-            end_idx, _, body_bottom_y = self._build_structure(
+            end_idx, body_app_depth, body_bottom_y = self._build_structure(
                 expr.body,
                 depth + 1,
                 var_list,
@@ -148,7 +148,7 @@ class TrompDiagramContent(Widget):
                     {"y": lambda_y, "start_x": start_x, "end_x": end_x}
                 )
 
-            return (end_idx, 0, lambda_y)
+            return (end_idx, body_app_depth, lambda_y)
 
         elif isinstance(expr, Application):
             func_start_idx = var_index
@@ -178,14 +178,17 @@ class TrompDiagramContent(Widget):
             )
 
             this_app_depth = 1 + max(func_app_depth, arg_app_depth)
+            max_lambda_depth = self._count_lambda_depth(self.expression)
             app_y = (
-                y_offset - (depth + this_app_depth) * self.row_height * self.zoom_level
+                y_offset
+                - (max_lambda_depth + this_app_depth)
+                * self.row_height
+                * self.zoom_level
             )
 
             if func_end_idx > func_start_idx and arg_end_idx > arg_start_idx:
                 left_x = var_positions[func_start_idx]
                 right_x = var_positions[arg_start_idx]
-
                 structure["applications"].append(
                     {
                         "y": app_y,
