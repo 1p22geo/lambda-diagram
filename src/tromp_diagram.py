@@ -52,8 +52,8 @@ class TrompDiagramContent(Widget):
             }
 
             # Build the structure
-            structure = {"lambdas": [], "applications": []}
-            self._build_structure(
+            structure = {"lambdas": [], "applications": [], "stem": None}
+            _, _, root_bottom_y = self._build_structure(
                 self.expression,
                 0,
                 var_list,
@@ -64,6 +64,22 @@ class TrompDiagramContent(Widget):
                 0,
                 structure,
             )
+
+            if len(var_list) > 0:
+                stem_x = var_positions[0]
+                stem_top_y = root_bottom_y
+                deepest_lambda_y = (
+                    y_offset - (max_depth - 1) * self.row_height * self.zoom_level
+                )
+                stem_bottom_y = (
+                    min(deepest_lambda_y, stem_top_y)
+                    - self.row_height * 0.5 * self.zoom_level
+                )
+                structure["stem"] = {
+                    "x": stem_x,
+                    "top_y": stem_top_y,
+                    "bottom_y": stem_bottom_y,
+                }
 
             # Draw everything with consistent style
             Color(0.85, 0.9, 1.0)
@@ -225,6 +241,14 @@ class TrompDiagramContent(Widget):
             # Vertical line connecting to argument
             Line(
                 points=[app["right_x"], app["y"], app["right_x"], app["arg_bottom_y"]],
+                width=self.line_width * 1.3 * self.zoom_level,
+            )
+
+        # Draw stem line (root expression stem)
+        if structure["stem"]:
+            stem = structure["stem"]
+            Line(
+                points=[stem["x"], stem["top_y"], stem["x"], stem["bottom_y"]],
                 width=self.line_width * 1.3 * self.zoom_level,
             )
 
