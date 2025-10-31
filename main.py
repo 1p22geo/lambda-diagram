@@ -1,21 +1,4 @@
-import sys
-from src.interpreter import Interpreter
+from src.kivy_app import LambdaDiagramApp
 
-
-def main():
-    interpreter = Interpreter()
-    print("Lambda Calculus Interpreter")
-    for line in sys.stdin:
-        try:
-            code = line.strip()
-            if not code:
-                continue
-            for step in interpreter.interpret(code):
-                print(step)
-        except Exception as e:
-            print(f"Error: {e}")
-
-
-if __name__ == "__main__":
-    main()
-
+if __name__ == '__main__':
+    LambdaDiagramApp().run()
