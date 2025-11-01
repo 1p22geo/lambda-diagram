@@ -50,3 +50,26 @@ def test_interpreter_no_template_match():
     assert len(steps) == len(expected_steps)
     for i in range(len(expected_steps)):
         assert steps[i] == expected_steps[i]
+
+
+def test_interpreter_alpha_equivalence_matching():
+    """Test that templates are matched using alpha-equivalence, not string matching."""
+    interpreter = Interpreter()
+    
+    # Test TRUE with different variable names
+    test_cases = [
+        ("(λx.λy.x)", "TRUE"),
+        ("(λt.λf.t)", "TRUE"),
+        ("(λa.λb.b)", "0"),  # FALSE/0
+        ("(λf.λx.f x)", "1"),
+        ("(λa.λb.a b)", "1"),
+        ("(λg.λz.g (g z))", "2"),
+    ]
+    
+    for code, expected_template in test_cases:
+        steps = list(interpreter.interpret(code))
+        last_step = str(steps[-1])
+        assert last_step.startswith("(This is equivalent to:"), \
+            f"Expected template match for {code}, got: {last_step}"
+        assert expected_template in last_step, \
+            f"Expected {expected_template} in {last_step}"

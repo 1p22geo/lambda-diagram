@@ -18,6 +18,6 @@ class Interpreter:
             last_step = step
 
         if last_step:  # Ensure last_step is not None
-            reverse_templates = self.template_manager.get_reverse_templates()
-            if last_step.__str__() in reverse_templates:
-                yield f"(This is equivalent to: {reverse_templates[last_step.__str__()]})"
+            template_name = self.template_manager.find_template_name(last_step)
+            if template_name:
+                yield f"(This is equivalent to: {template_name})"

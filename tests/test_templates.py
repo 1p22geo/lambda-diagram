@@ -1,33 +1,12 @@
 import pytest
 from src.templates import TemplateManager
 from src.expressions import Variable, Lambda, Application
-
-
-def mock_parse_code(code_str):
-    if code_str == "(λf.λx.x)":
-        return Lambda("f", Lambda("x", Variable("x")))
-    elif code_str == "(λf.λx.f x)":
-        return Lambda("f", Lambda("x", Application(Variable("f"), Variable("x"))))
-    elif code_str == "(λf.λx.f (f x))":
-        return Lambda(
-            "f",
-            Lambda(
-                "x",
-                Application(Variable("f"), Application(Variable("f"), Variable("x"))),
-            ),
-        )
-    return Variable(
-        code_str.replace("(", "")
-        .replace(")", "")
-        .replace("λ", "")
-        .replace(".", "")
-        .replace(" ", "")
-    )
+from src.parser import parse_code
 
 
 @pytest.fixture
 def template_manager():
-    return TemplateManager(mock_parse_code)
+    return TemplateManager(parse_code)
 
 
 def test_load_templates(template_manager):
@@ -48,6 +27,17 @@ def test_substitute_templates(template_manager):
 
 
 def test_get_reverse_templates(template_manager):
-    reverse_templates = template_manager.get_reverse_templates()
-    assert str(Lambda("f", Lambda("x", Variable("x")))) in reverse_templates
-    assert reverse_templates[str(Lambda("f", Lambda("x", Variable("x"))))] == "0"
+    # Test with exact variable names
+    expr_exact = Lambda("f", Lambda("x", Variable("x")))
+    assert template_manager.find_template_name(expr_exact) == "0"
+    
+    # Test with different variable names (alpha-equivalence)
+    expr_different = Lambda("a", Lambda("b", Variable("b")))
+    assert template_manager.find_template_name(expr_different) == "0"
+    
+    # Test TRUE with different variable names
+    expr_true_exact = Lambda("t", Lambda("f", Variable("t")))
+    assert template_manager.find_template_name(expr_true_exact) == "TRUE"
+    
+    expr_true_different = Lambda("x", Lambda("y", Variable("x")))
+    assert template_manager.find_template_name(expr_true_different) == "TRUE"
